@@ -78,3 +78,34 @@ The consumer application should emit the canonical SSI directive rather than fet
 or copy the fragment. Its integration must account for client hydration because
 Apache expands the response after application rendering. The reviewed Convert example
 is `infra/proxy/apache.conf.example` in the Convert repository.
+
+## Network access denial page
+
+The normal Main-Site checkout update publishes `restricted.html` at
+`https://adovasio.com/restricted.html`. The file contains its own styles, font,
+and images. It has no SSI or script dependencies.
+
+To use the page for Apache-generated 403 responses, add the following inside
+each **restricted** virtual host that shares the Main-Site checkout. Keep the
+exact location exception after broader access rules so Apache can serve the
+error document even when the original request is denied.
+
+```apache
+ErrorDocument 403 /restricted.html
+AliasMatch "^/restricted\.html$" "${ADOVASIO_MAIN_ROOT}/restricted.html"
+<LocationMatch "^/restricted\.html$">
+    Require all granted
+</LocationMatch>
+```
+
+For a catch-all reverse proxy, place `ProxyPassMatch "^/restricted\.html$" "!"`
+before the proxy mapping. On a separate server, deploy the same file into the
+vhost's document root and omit the alias. Keep the `ErrorDocument` target local
+to preserve the 403 status and the original URL for **Try Again**.
+
+Scripts can remain disabled. If the vhost restricts inline styles, run
+`node tests/verify-restricted.mjs` from the repository root for the current
+style hash. The embedded assets use `data:` for `img-src` and `font-src`.
+After a configuration change, check the Apache configuration and reload it.
+Verify that a denied request to a nested path returns 403 with the branded
+page and no `Location` header. A direct request for the file should return 200.
