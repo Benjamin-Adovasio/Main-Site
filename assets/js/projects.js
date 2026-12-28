@@ -149,6 +149,7 @@
       category,
       categoryKey: slugify(category),
       kind: cleanText(source.kind) || "Project",
+      screens: Array.isArray(source.screens) ? source.screens.map(normalizeImagePath).filter(Boolean) : [],
       audience: PROJECT_AUDIENCES.has(rawAudience) ? rawAudience : "internal",
       featured: source.featured === true,
       placements: normalizePlacements(source.placements),
@@ -206,11 +207,19 @@
 
     if (surface === "portfolio") {
       renderCategoryFilters(projects);
-      renderProjectGrid(root, projects, technologies);
+      const rank = project => project.audience === "public"
+        ? (project.status === "live" ? 0 : 1)
+        : (project.audience === "client" ? 2 : 3);
+      renderProjectGrid(root, [...projects].sort((a, b) => rank(a) - rank(b)), technologies);
       applyDirectoryFilters();
       revealInjectedContent(root);
       setupImageFallbacks(root);
       scrollToRequestedProject(root);
+      return;
+    }
+
+    if (surface === "web") {
+      renderShowcase(root, projects);
       return;
     }
 
@@ -230,6 +239,40 @@
 
     setupImageFallbacks(root);
     revealInjectedContent(root);
+  }
+
+  function renderShowcase(root, projects) {
+    const examples = projects.filter(project => project.audience === "public"
+      && project.status === "live" && project.url
+      && (project.kind === "app" || project.category === "Tools" || project.placements.web));
+    const previews = examples.filter(project => project.screens.length);
+    const links = examples.filter(project => !project.screens.length);
+    const names = previews.map((project, index) =>
+      `<button type="button" aria-pressed="${index === 0}" aria-controls="work-sample-${index}">${escapeHtml(project.name)}</button>`
+    ).join("");
+    const panels = previews.map((project, index) => `
+      <article class="work-sample" id="work-sample-${index}" ${index ? "hidden" : ""}>
+        <div>
+          <p class="eyebrow">${project.kind === "app" ? "iOS app" : "Web application"}</p>
+          <h3>${escapeHtml(project.name)}</h3>
+          <p>${escapeHtml(project.description)}</p>
+          <a class="button button-ghost" href="${escapeAttribute(project.url)}" ${buildLinkAttributes(project.url)}>
+            ${project.kind === "app" ? "View on the App Store" : "Open the tools"}${renderExternalNote(project.url)}
+          </a>
+        </div>
+        <div class="sample-images ${project.kind === "app" ? "phones" : "browser-window"}">
+          ${project.screens.map((src, i) => `<img src="${escapeAttribute(src)}" loading="lazy" alt="${escapeAttribute(project.name)} preview ${i + 1}" />`).join("")}
+        </div>
+      </article>`).join("");
+    root.innerHTML = `<div class="sample-options" role="group" aria-label="Preview a project">${names}</div>
+      ${panels}
+      <div class="utility-row">${links.map(project => `<a class="text-link" href="${escapeAttribute(project.url)}">${escapeHtml(project.name)}</a>`).join("")}</div>`;
+    const buttons = root.querySelectorAll("button");
+    const samples = root.querySelectorAll(".work-sample");
+    buttons.forEach((button, index) => button.addEventListener("click", () => {
+      buttons.forEach((item, i) => item.setAttribute("aria-pressed", String(index === i)));
+      samples.forEach((sample, i) => { sample.hidden = i !== index; });
+    }));
   }
 
   function selectPlacedProjects(projects, surface, rawLimit) {
@@ -255,8 +298,16 @@
       .join("");
   }
 
+  function accessLabel(project) {
+    if (project.status === "in progress") return "In development";
+    if (project.status !== "live") return project.status;
+    if (project.audience === "internal") return "Internal";
+    if (project.audience === "client") return "Client access";
+    return project.kind === "app" ? "App Store" : "Public";
+  }
+
   function renderProjectCard(project, technologies, index) {
-    const tag = project.tags[0] || project.kind;
+    const tag = accessLabel(project);
     const searchText = buildSearchText(project, technologies);
     const primaryTechnology = technologies.get(project.primaryTechnology);
     const hasLogo = Boolean(project.logo || primaryTechnology?.logo);
@@ -264,7 +315,9 @@
     const stack = renderTechnologyStack(project, technologies);
     const copy = project.tagline || project.description;
     const destination = project.domain || project.status;
-    const action = project.action || (project.url ? "Visit project" : "");
+    const action = project.status === "temporarily offline" ? "Check status" : project.action || (project.url
+      ? (project.kind === "app" ? "View app" : project.audience === "public" ? "Visit project" : "Sign in")
+      : "");
     const body = `
       <div class="work-card-visual card-visual" aria-hidden="true">
         <span class="work-card-grid"></span>
@@ -326,7 +379,7 @@
       </div>
       <div class="project-tile-content">
         <div class="project-meta">
-          <span>${escapeHtml(project.category)}</span>
+          <span>${escapeHtml(project.category)}</span><span>${escapeHtml(accessLabel(project))}</span>
         </div>
         <div>
           <h3>${escapeHtml(project.name)}</h3>
@@ -349,7 +402,7 @@
   function renderBusinessProject(project, technologies, index) {
     const copy = project.tagline || project.description;
     const body = `
-      <span class="work-card__meta">${escapeHtml(project.category)} / ${escapeHtml(project.kind)}</span>
+      <span class="work-card__meta">${escapeHtml(project.category)} / ${escapeHtml(accessLabel(project))}</span>
       <span class="business-project-visual${project.visual.image ? " has-project-image" : ""}" aria-hidden="true">
         ${resolveVisualIcon(project.visual.type)}
         ${project.visual.image ? `
@@ -608,6 +661,7 @@
       project.category,
       project.kind,
       project.status,
+      accessLabel(project),
       ...project.tags,
       ...project.aliases,
       ...project.technologies.flatMap(id => [id, technologies.get(id)?.name])

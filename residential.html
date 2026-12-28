@@ -6,7 +6,7 @@
   <title>Premium Home Wi-Fi &amp; Networking | Adovasio Technology LLC</title>
   <meta
     name="description"
-    content="Whole-home Wi-Fi, Ethernet, home-office networking, and network upgrades designed around your home."
+    content="Find Wi-Fi dead spots with a wireless site survey. Plan upgrades for home offices, streaming, wired networking and smart home devices."
   />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0b0c0d" />
@@ -17,7 +17,7 @@
   <meta property="og:title" content="Wi-Fi. Everywhere. | Adovasio Residential" />
   <meta
     property="og:description"
-    content="Premium home Wi-Fi and networking designed around the way you live."
+    content="Find Wi-Fi dead spots with a wireless site survey. Plan upgrades for home offices, streaming, wired networking and smart home devices."
   />
   <meta property="og:url" content="https://adovasio.com/residential.html" />
   <meta
@@ -36,13 +36,10 @@
     href="/assets/images/residential-cinematic-v1.webp"
     type="image/webp"
   />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
-    rel="stylesheet"
-  />
+
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/experience.css?v=16" />
+  <link rel="stylesheet" href="/assets/css/services.css?v=1" />
   <!--#include virtual="/_adovasio-shared/footer/head.html" -->
   <script>document.documentElement.classList.replace("no-js", "js");</script>
 
@@ -52,11 +49,11 @@
     "@type": "Service",
     "name": "Premium Home Wi-Fi and Networking",
     "url": "https://adovasio.com/residential.html",
-    "description": "Whole-home Wi-Fi, Ethernet installation, home-office networking, and network optimization.",
+    "description": "Whole-home Wi-Fi, wired network planning, home-office networking, and network optimization.",
     "serviceType": [
       "Whole-home Wi-Fi",
       "Home network design",
-      "Ethernet installation",
+      "wired network planning",
       "Home-office networking",
       "Smart-home networking"
     ],
@@ -95,10 +92,18 @@
 
       <div class="nav-panel" id="site-menu" data-nav-panel>
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="/business.html">Business</a>
-          <a href="/residential.html" aria-current="page">Residential</a>
+          <details class="services-menu">
+            <summary>Services</summary>
+            <div class="services-links">
+              <a href="/business.html">Business IT</a>
+              <a href="/residential.html" aria-current="page">Residential</a>
+              <a href="/web-apps.html">Web &amp; Software</a>
+              <a href="/cloud.html">Adovasio Cloud</a>
+            </div>
+          </details>
           <a class="nav-projects" href="/portfolio.html">Projects</a>
           <a href="/about.html">About</a>
+          <a class="desktop-login" href="https://sso.adovasio.com">Client Login</a>
         </nav>
         <a class="button button-primary header-cta" href="/contact.html?type=residential">
           Get Started
@@ -133,8 +138,8 @@
         <p class="eyebrow eyebrow-warm" data-reveal>Residential</p>
         <h1 id="residential-title" data-reveal>Wi-Fi. <strong>Everywhere.</strong></h1>
         <div class="detail-hero-foot" data-reveal>
-          <p>Designed around your home.</p>
-          <span class="scroll-note">See the signal travel</span>
+          <p>We check Wi-Fi room by room, starting where calls freeze or the signal fades.</p>
+          <a class="button button-ghost" href="/contact.html?service=home">Request a Wi-Fi survey</a>
         </div>
       </div>
     </section>
@@ -153,7 +158,7 @@
 
             <article class="coverage-step" data-scene-step>
               <span>Office</span>
-              <h2 id="coverage-title">Calls that don't drop.</h2>
+              <h2 id="coverage-title">Video calls at your desk.</h2>
               <p>Reliable connectivity where work happens.</p>
             </article>
 
@@ -200,36 +205,36 @@
     <section class="warm-section section-space" aria-labelledby="home-outcomes-title">
       <div class="wrap">
         <header data-reveal>
-          <p class="eyebrow">Feel the difference</p>
+          <p class="eyebrow">Wireless site surveys</p>
           <h2 class="section-title section-title-wide" id="home-outcomes-title">
-            Everything stays connected.
+            Where does the signal fade?
           </h2>
-          <p class="lead">The network disappears. The experience gets better.</p>
+          <p class="lead">We compare performance near the router with the rooms you use most, then check whether the issue follows a device, a room or the internet connection.</p>
         </header>
 
         <div class="outcome-grid">
           <article class="outcome-card" data-reveal>
             <span>Home office</span>
-            <h3>Calls that don't drop.</h3>
-            <p>Work from home without working around your Wi-Fi.</p>
+            <h3>Video calls at your desk.</h3>
+            <p>Test a call from your desk and compare Wi-Fi with a wired connection.</p>
           </article>
 
           <article class="outcome-card" data-reveal style="--reveal-delay: 70ms">
             <span>Living spaces</span>
-            <h3>Streaming without buffering.</h3>
-            <p>Every screen gets the connection it needs.</p>
+            <h3>Streaming at peak hours.</h3>
+            <p>Check what happens when several screens share the connection.</p>
           </article>
 
           <article class="outcome-card" data-reveal>
             <span>Smart home</span>
-            <h3>Every device stays connected.</h3>
-            <p>A stable foundation for the technology around you.</p>
+            <h3>Smart home networking.</h3>
+            <p>Review compatibility and settings for speakers, doorbells and other devices.</p>
           </article>
 
           <article class="outcome-card" data-reveal style="--reveal-delay: 70ms">
             <span>Outdoor spaces</span>
             <h3>Coverage beyond the walls.</h3>
-            <p>Patios, pools, and outbuildings can stay in range.</p>
+            <p>Check how far the signal reaches into the yard.</p>
           </article>
         </div>
       </div>
@@ -246,7 +251,7 @@
         <div class="service-compositions">
           <article class="res-service" data-reveal>
             <h3>Whole-Home Wi-Fi</h3>
-            <p>Strong signal in every room.</p>
+            <p>Plan access point placement around walls and floors.</p>
             <span class="service-node" aria-hidden="true"></span>
           </article>
 
@@ -258,13 +263,13 @@
 
           <article class="res-service" data-reveal>
             <h3>Home Offices</h3>
-            <p>Work from home without compromise.</p>
+            <p>Troubleshoot call quality and remote access.</p>
             <span class="service-node" aria-hidden="true"></span>
           </article>
 
           <article class="res-service" data-reveal>
             <h3>Optimization &amp; Upgrades</h3>
-            <p>Fix the weak spots. Keep what works.</p>
+            <p>Tune settings and prioritize equipment upgrades.</p>
             <span class="service-node" aria-hidden="true"></span>
           </article>
         </div>
@@ -278,8 +283,8 @@
     <section class="install-strip section-space" aria-labelledby="install-title">
       <div class="wrap">
         <header data-reveal>
-          <p class="eyebrow">A cleaner install</p>
-          <h2 class="section-title" id="install-title">Survey. Design. Install.</h2>
+          <p class="eyebrow">How a visit works</p>
+          <h2 class="section-title" id="install-title">A plan for your home.</h2>
         </header>
 
         <div class="install-grid">
@@ -292,18 +297,24 @@
             <p>Put the right equipment in the right places.</p>
           </article>
           <article class="install-step" data-reveal style="--reveal-delay: 140ms">
-            <h3>Install</h3>
-            <p>Configure, test, and leave it clean.</p>
+            <h3>Test</h3>
+            <p>Check the problem rooms together with your own devices.</p>
           </article>
         </div>
       </div>
     </section>
 
+    <section class="inquiry-band">
+      <div class="wrap">
+        <h2>Tell us which room loses signal.</h2>
+        <a class="button button-primary" href="/contact.html?service=home">Request a Wi-Fi survey</a>
+      </div>
+    </section>
   </main>
 
   <!--#include virtual="/_adovasio-shared/footer/footer.html" -->
 
-  <script defer src="/assets/js/site.js?v=2"></script>
-  <script defer src="/assets/js/projects.js?v=14"></script>
+  <script defer src="/assets/js/site.js?v=3"></script>
+  <script defer src="/assets/js/projects.js?v=15"></script>
 </body>
 </html>

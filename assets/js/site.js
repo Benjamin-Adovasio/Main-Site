@@ -11,6 +11,25 @@
 
   root.classList.add("js");
 
+  const ref = new URLSearchParams(location.search).get("ref");
+  if (ref || body.matches(".page-cloud, .page-contact")) {
+    window.serviceCatalog = fetch("/assets/data/services.json", { cache: "no-cache" })
+      .then(response => {
+        if (!response.ok) throw new Error("Service catalog unavailable");
+        return response.json();
+      });
+    // Keep only registered print references on local links. Never forward form data.
+    window.serviceCatalog.then(({ campaigns }) => {
+      if (!ref || !Object.hasOwn(campaigns, ref)) return;
+      for (const link of document.querySelectorAll('a[href^="/"], a[href^="https://adovasio.com/"]')) {
+        const url = new URL(link.href);
+        if (url.origin !== location.origin || url.searchParams.has("ref")) continue;
+        url.searchParams.set("ref", ref);
+        link.href = url.href;
+      }
+    }).catch(() => {});
+  }
+
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
 
   function setupNavigation() {
@@ -24,10 +43,22 @@
 
     const mobileNavigation = window.matchMedia("(max-width: 900px)");
 
+    const services = panel.querySelector(".services-menu");
+    const summary = services.querySelector("summary");
+    const syncServices = () => { services.open = mobileNavigation.matches; };
+    syncServices();
+    mobileNavigation.addEventListener("change", syncServices);
+    document.addEventListener("click", event => {
+      if (!mobileNavigation.matches && !services.contains(event.target)) services.open = false;
+    });
+    header.addEventListener("focusout", event => {
+      if (!mobileNavigation.matches && !services.contains(event.relatedTarget)) services.open = false;
+    });
+
     const getFocusable = () =>
       [toggle, ...Array.from(
         panel.querySelectorAll(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          'summary, a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
         )
       )].filter(element => element.getClientRects().length > 0 && !element.hidden);
 
@@ -99,6 +130,10 @@
     document.addEventListener("keydown", event => {
       const open = toggle.getAttribute("aria-expanded") === "true";
 
+      if (event.key === "Escape" && services.open && !mobileNavigation.matches) {
+        services.open = false;
+        summary.focus();
+      }
       if (event.key === "Escape" && open) {
         event.preventDefault();
         setOpen(false);

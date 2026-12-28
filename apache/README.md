@@ -109,3 +109,112 @@ style hash. The embedded assets use `data:` for `img-src` and `font-src`.
 After a configuration change, check the Apache configuration and reload it.
 Verify that a denied request to a nested path returns 403 with the branded
 page and no `Location` header. A direct request for the file should return 200.
+
+## Website inquiries
+
+The contact form posts JSON to `/api/inquiry` on the main HTTPS origin. The browser
+shows success only after a successful HTTP response containing `accepted: true`.
+This means the configured SMTP relay accepted the message. It cannot confirm
+inbox delivery. Direct email and the original booking link remain available.
+Without JavaScript the form explicitly offers an email draft.
+
+### Server setup
+
+Use Apache 2.4 with `mod_alias`, `mod_authz_core`, and `mod_cgid` (or `mod_cgi`
+on prefork). The executable uses Python 3 with SQLite and TLS from the standard
+library. The public pages remain static with the existing footer SSI. No CGI
+execution is enabled inside SSI or the document root.
+
+On Debian/Ubuntu with the existing `ADOVASIO_MAIN_ROOT` definition, run the
+following **on staging first**, from the repository root. Adjust the web server
+account and group if they differ from `www-data`.
+
+```sh
+sudo a2enmod cgid
+sudo install -d -m 0755 /opt/adovasio-inquiry
+sudo install -m 0755 server/inquiry.cgi /opt/adovasio-inquiry/inquiry.cgi
+sudo install -m 0644 server/inquiry.py /opt/adovasio-inquiry/inquiry.py
+sudo install -d -o root -g www-data -m 0750 /etc/adovasio
+sudo install -d -o www-data -g www-data -m 0700 /var/lib/adovasio-inquiry
+sudoedit /etc/adovasio/inquiry.env
+sudo chown root:www-data /etc/adovasio/inquiry.env
+sudo chmod 0640 /etc/adovasio/inquiry.env
+```
+
+The wrapper sources this root-owned file as POSIX shell assignments and exports
+them only for this CGI process. Keep it outside Git and the document root. Quote
+values safely and never make this file writable by the Apache user. Use a mail
+account allowed to send as the configured sender. The destination is fixed to
+`info@adovasio.com`, with the visitor's validated address in Reply-To only.
+
+```sh
+INQUIRY_ORIGINS='https://adovasio.com https://www.adovasio.com'
+INQUIRY_CATALOG='/var/www/portal/assets/data/services.json'
+INQUIRY_DB='/var/lib/adovasio-inquiry/attempts.sqlite3'
+SMTP_HOST='replace-with-relay-host'
+SMTP_PORT='587'
+SMTP_USER='replace-with-account'
+SMTP_PASSWORD='replace-with-secret'
+SMTP_FROM='replace-with-authorized-sender-address'
+```
+
+Set the catalog path to the active checkout. Use the exact staging origin while
+testing. Configure a **non-delivering SMTP sink** with trusted STARTTLS and
+authentication for staging. The endpoint requires STARTTLS before login. It
+will not fall back to plaintext or implicit TLS. Allow outbound SMTP to the relay.
+Only include origins that actually serve the form.
+
+Inside the main HTTPS VirtualHost, include the following before any catch-all
+proxy or rewrite. Adjust the path if the checkout differs. With a catch-all
+proxy, exclude `/api/inquiry` from proxying first. Leave `/api/time` and all
+restricted service vhosts unchanged.
+
+```apache
+Include "/var/www/portal/apache/inquiry.conf"
+```
+
+Run `sudo apachectl configtest` and reload Apache after successful validation.
+Check that GET on `/api/inquiry` returns 405, that the public `/server/inquiry.py`
+path is denied and that an empty JSON POST from the staging origin returns 400.
+Verify a valid submission against the sink and then a refused delivery. Failure
+must leave the visitor's text intact. Reinstall the two server files after any
+backend change. Update the private environment and point at the authorized relay
+only for an approved release. For rollback restore the prior checkout, CGI files
+and vhost configuration together, then validate and reload.
+
+### Abuse controls and data
+
+The endpoint checks the Origin, method, media type, payload size, honeypot, field
+limits and registered choices. It accepts up to five valid attempts per source
+address and 100 overall per 15 minutes. SQLite contains only address digests and
+timestamps. Expired entries are removed on the next valid attempt. The handler
+never logs message bodies or SMTP credentials. If behind a reverse proxy, verify
+that Apache's REMOTE_ADDR represents the visitor using only trusted proxy
+configuration. The endpoint ignores client-supplied forwarding headers.
+
+Service names, context prompts, printed references, application choices and
+server fields live in `assets/data/services.json`. Keep existing campaign IDs
+stable. Add an application with a unique name, category and description. The
+icon and detail page are optional. Server drafts stay in per-tab session storage
+and are removed on confirmed submission. No inquiry text goes into a campaign
+URL. Public live apps and tools from `assets/data/projects.json` appear on the
+development page. Add a `screens` array of local image paths for a preview.
+
+### Local verification
+
+There is no production build step. Run the following from the checkout.
+
+```sh
+node tests/verify-restricted.mjs
+node tests/verify-shared-footer.mjs
+python3 -B -m unittest discover -s tests -v
+node tests/serve-shared-footer-fixtures.mjs
+```
+
+In another terminal run `node tests/verify-services.cjs` with Playwright,
+Chromium and WebKit installed for development. Use NODE_PATH for an external
+Playwright installation and WEBKIT_EXECUTABLE for a custom WebKit launcher.
+The fixture serves local pages at http://adovasio.localhost:8765/ and expands
+the SSI fragments. The browser suite intercepts all submissions. Python tests
+mock SMTP. Neither suite needs live credentials. The static fixture does not
+supply the production clock API or mail endpoint.

@@ -48,6 +48,11 @@ function verifyConsumerPage(root, relativePath) {
 
 const primaryMainPages = [
   "index.html",
+  "web-apps.html",
+  "cloud.html",
+  "managed-apps.html",
+  "nextcloud.html",
+  "immich.html",
   "about.html",
   "bengpt.html",
   "business.html",
@@ -60,7 +65,7 @@ primaryMainPages.forEach(page => {
   verifyConsumerPage(mainRoot, page);
   const source = read(mainRoot, page);
   assert(source.includes('/assets/css/experience.css?v=16'), `${page} must cache-bust the refactored site CSS.`);
-  assert(source.includes('/assets/js/projects.js?v=14'), `${page} must cache-bust the refactored project runtime.`);
+  assert(source.includes('/assets/js/projects.js?v=15'), `${page} must cache-bust the refactored project runtime.`);
   assert(source.includes('class="nav-projects" href="/portfolio.html"'), `${page} must expose the emphasized Projects navigation link.`);
   assert(!source.includes('>Portfolio</a>'), `${page} must use the Projects label in public navigation.`);
 });
@@ -311,6 +316,7 @@ assert(fetchCalls.map(call => call.url).includes("/_adovasio-shared/assets/data/
 assert(fetchCalls.map(call => call.url).includes("/_adovasio-shared/assets/data/technologies.json"), "Footer runtime fetched a noncanonical technology-data URL.");
 assert(fetchCalls.every(call => call.options?.cache === "no-store"), "Footer runtime must bypass stale footer-data cache entries.");
 assert(clientSurface.innerHTML.includes("https://sso.adovasio.com") && clientSurface.innerHTML.includes("Client Login"), "Footer runtime did not render canonical client access.");
+assert(toolSurface.innerHTML.includes("<small>temporarily offline</small>"), "BenGPT must reflect its offline page.");
 assert(toolSurface.innerHTML.includes("Free Tools") && toolSurface.innerHTML.includes("Stratum 2 NTP Server"), "Footer runtime did not render the canonical tools group.");
 assert(toolSurface.innerHTML.includes("Network &amp; Server Tools") && toolSurface.innerHTML.includes("Dedicated apps plus utilities built into tools.adovasio.com."), "Footer runtime did not explain the built-in Free Tools utilities.");
 assert(toolSurface.innerHTML.includes("https://convert.adovasio.com/") && toolSurface.innerHTML.includes("convert.adovasio.com"), "Footer runtime did not link the live File Converter.");

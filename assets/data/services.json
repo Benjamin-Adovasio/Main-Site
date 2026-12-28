@@ -1,0 +1,49 @@
+{
+  "campaigns": {
+    "edb15f7e71": "business",
+    "62acb2c50b": "home",
+    "641634802f": "web",
+    "39f2acf11a": "cloud",
+    "7e737cc781": "apps",
+    "0847c840b5": "general",
+    "91c447c797": "partners",
+    "9a89b7819d": "projects"
+  },
+  "services": {
+    "general": ["General inquiry", "What would you like to fix or build?"],
+    "business": ["Business IT", "How many people need support? Tell us what’s slowing the team down or when you’re planning a change."],
+    "home": ["Residential networking", "Which rooms lose signal? Where is the router? Include your town so we can check our travel area."],
+    "web": ["Web & Software", "What should someone be able to do on your site or in your app? Include a current URL or launch date if you have one."],
+    "hosting": ["Website hosting", "Which site would you like to host? Tell us the platform, domain and preferred launch or migration date."],
+    "cloud": ["Adovasio Cloud", "Describe what you want to host and who will manage it. Website hosting is available now. Managed apps, virtual servers and containers are planned."],
+    "apps": ["Managed applications", "How many people or devices will use the apps? Estimate your storage needs and tell us where your data lives today."],
+    "vps": ["Virtual server", "What will run on this server? Include any remote access, recovery or licensing requirements."],
+    "docker": ["Custom deployment", "Describe your Docker image, Compose services or database needs. Include persistent storage, backup retention and who will handle updates."],
+    "partners": ["Agency partnership", "What are you handing over? Include the platform, launch window and the work you’d like us to manage."],
+    "projects": ["Project inquiry", "Which project are you interested in and how would you like to use it?"]
+  },
+  "applications": [
+    {"name":"Nextcloud", "category":"Files & media", "description":"File sync, sharing and collaboration", "icon":"cloud-sync", "page":"/nextcloud.html"},
+    {"name":"Immich", "category":"Files & media", "description":"Photo and video management", "icon":"photo-library", "page":"/immich.html"},
+    {"name":"Vaultwarden", "category":"Security", "description":"Password management", "icon":"network-security"},
+    {"name":"Joplin", "category":"Productivity", "description":"Notes and synchronization", "icon":"notes"},
+    {"name":"Firefly III", "category":"Productivity", "description":"Personal finance management", "icon":"finance"},
+    {"name":"WordPress", "category":"Development", "description":"Website publishing and content management", "icon":"web-runtime"},
+    {"name":"Gitea", "category":"Development", "description":"Git repositories and code collaboration", "icon":"code-repository"},
+    {"name":"Open WebUI", "category":"Productivity", "description":"Chat interface for AI models", "icon":"ai-chat"},
+    {"name":"Authentik", "category":"Security", "description":"Identity and single sign-on", "icon":"identity-access"},
+    {"name":"Home Assistant", "category":"Infrastructure", "description":"Smart home integrations", "icon":"home"},
+    {"name":"Zabbix", "category":"Infrastructure", "description":"Monitoring and alerts", "icon":"monitor"},
+    {"name":"NetBox", "category":"Infrastructure", "description":"Network and infrastructure inventory", "icon":"network"}
+  ],
+  "serverFields": {
+    "os": ["Operating system", ["Help me choose", "Linux", "Windows (license review)", "Custom ISO", "VHD / VHDX import"]],
+    "image": ["Distribution or image name", "text"],
+    "cpu": ["Virtual CPUs", "number"],
+    "memory": ["Memory (GB)", "number"],
+    "storage": ["Storage (GB)", "number"],
+    "backup": ["Backups", ["Discuss options", "Daily requested", "Weekly requested", "Custom retention", "I’ll manage backups"]],
+    "management": ["Server management", ["Help me choose", "Managed", "Self-managed"]],
+    "requirements": ["Additional requirements", "textarea"]
+  }
+}

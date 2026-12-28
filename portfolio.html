@@ -6,7 +6,7 @@
   <title>Projects | Adovasio Technology LLC</title>
   <meta
     name="description"
-    content="Explore apps, hosted platforms, and practical technology systems in progress and in production at Adovasio Technology LLC."
+    content="Search our iOS apps, file conversion and network tools, public NTP service, hosted platforms and software in development."
   />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#050b10" />
@@ -17,7 +17,7 @@
   <meta property="og:title" content="Projects | Adovasio Technology LLC" />
   <meta
     property="og:description"
-    content="Apps, hosted platforms, and practical technology systems in progress and in production."
+    content="Search our iOS apps, file conversion and network tools, public NTP service, hosted platforms and software in development."
   />
   <meta property="og:url" content="https://adovasio.com/portfolio.html" />
   <meta
@@ -29,7 +29,7 @@
   <meta name="twitter:title" content="Projects | Adovasio Technology LLC" />
   <meta
     name="twitter:description"
-    content="Apps, hosted platforms, and practical technology systems in progress and in production."
+    content="Search our iOS apps, file conversion and network tools, public NTP service, hosted platforms and software in development."
   />
   <meta
     name="twitter:image"
@@ -38,13 +38,10 @@
 
   <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-180.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
-    rel="stylesheet"
-  />
+
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/experience.css?v=16" />
+  <link rel="stylesheet" href="/assets/css/services.css?v=1" />
   <!--#include virtual="/_adovasio-shared/footer/head.html" -->
 
   <script>
@@ -97,10 +94,18 @@
 
       <div class="nav-panel" id="site-menu" data-nav-panel>
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="/business.html">Business</a>
-          <a href="/residential.html">Residential</a>
+          <details class="services-menu">
+            <summary>Services</summary>
+            <div class="services-links">
+              <a href="/business.html">Business IT</a>
+              <a href="/residential.html">Residential</a>
+              <a href="/web-apps.html">Web &amp; Software</a>
+              <a href="/cloud.html">Adovasio Cloud</a>
+            </div>
+          </details>
           <a class="nav-projects" href="/portfolio.html" aria-current="page">Projects</a>
           <a href="/about.html">About</a>
+          <a class="desktop-login" href="https://sso.adovasio.com">Client Login</a>
         </nav>
         <a class="button button-primary header-cta" href="/contact.html">Get Started</a>
         <div class="mobile-utility">
@@ -142,7 +147,7 @@
             <span>and running.</span>
           </h1>
           <p class="page-hero-lead" data-reveal>
-            Apps, platforms, and systems in progress and in production.
+            Explore published iOS apps, free web tools, public time services and the systems we run for clients and staff.
           </p>
           <a class="text-link hero-scroll-link" href="#work" data-reveal>
             Explore the work
@@ -156,7 +161,7 @@
           <header class="portfolio-heading" data-reveal>
             <div>
               <p class="eyebrow">Apps / Platforms / Infrastructure</p>
-              <h2 id="work-title">Building. Shipping. Supporting.</h2>
+              <h2 id="work-title">Project directory.</h2>
             </div>
             <p class="directory-count" hidden>
               <strong data-results-count>0</strong>
@@ -260,12 +265,18 @@
         </div>
       </section>
 
-    </main>
+    <section class="inquiry-band">
+      <div class="wrap">
+        <h2>Need something built for your team?</h2>
+        <a class="button button-primary" href="/contact.html?service=web">Discuss a project</a>
+      </div>
+    </section>
+  </main>
 
     <!--#include virtual="/_adovasio-shared/footer/footer.html" -->
   </div>
 
-  <script defer src="/assets/js/site.js?v=2"></script>
-  <script defer src="/assets/js/projects.js?v=14"></script>
+  <script defer src="/assets/js/site.js?v=3"></script>
+  <script defer src="/assets/js/projects.js?v=15"></script>
 </body>
 </html>

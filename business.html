@@ -6,7 +6,7 @@
   <title>Small Business IT Support | Adovasio Technology LLC</title>
   <meta
     name="description"
-    content="Professional IT support, Wi-Fi, websites, email, cybersecurity, and backup for small businesses without an internal IT department."
+    content="Managed IT support for small businesses, from onboarding and office moves to secure networks, email migration and disaster recovery."
   />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#07101d" />
@@ -16,7 +16,7 @@
   <meta property="og:title" content="Small Business IT Support | Adovasio Technology LLC" />
   <meta
     property="og:description"
-    content="Your technology. Handled. Professional technology support for small businesses."
+    content="Managed IT support for small businesses, from onboarding and office moves to secure networks, email migration and disaster recovery."
   />
   <meta property="og:url" content="https://adovasio.com/business.html" />
   <meta
@@ -38,13 +38,10 @@
     href="/assets/images/business-cinematic-v1.webp"
     type="image/webp"
   />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
-    rel="stylesheet"
-  />
+
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/experience.css?v=16" />
+  <link rel="stylesheet" href="/assets/css/services.css?v=1" />
   <!--#include virtual="/_adovasio-shared/footer/head.html" -->
   <script>document.documentElement.classList.replace("no-js", "js");</script>
   <script type="application/ld+json">
@@ -97,10 +94,18 @@
 
       <div class="nav-panel" id="site-menu" data-nav-panel>
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="/business.html" aria-current="page">Business</a>
-          <a href="/residential.html">Residential</a>
+          <details class="services-menu">
+            <summary>Services</summary>
+            <div class="services-links">
+              <a href="/business.html" aria-current="page">Business IT</a>
+              <a href="/residential.html">Residential</a>
+              <a href="/web-apps.html">Web &amp; Software</a>
+              <a href="/cloud.html">Adovasio Cloud</a>
+            </div>
+          </details>
           <a class="nav-projects" href="/portfolio.html">Projects</a>
           <a href="/about.html">About</a>
+          <a class="desktop-login" href="https://sso.adovasio.com">Client Login</a>
         </nav>
         <a class="button button-primary header-cta" href="/contact.html?type=business">Get Started</a>
         <div class="mobile-utility">
@@ -130,11 +135,11 @@
       </picture>
       <div class="detail-hero__veil" aria-hidden="true"></div>
       <div class="detail-hero__content">
-        <p class="eyebrow" data-reveal>Business</p>
+        <p class="eyebrow" data-reveal>Business IT</p>
         <h1 id="business-title" data-reveal>
           IT without an IT department
         </h1>
-        <p class="detail-hero__lead" data-reveal>Your technology. Handled.</p>
+        <p class="detail-hero__lead" data-reveal>Get day-to-day help with computers, networking, email and backups for your small business.</p>
         <div class="detail-hero__actions" data-reveal>
           <a class="button button--primary button-primary" href="/contact.html?type=business">
             Get Started
@@ -156,8 +161,8 @@
       <div class="network-story__sticky">
         <div class="network-story__copy" data-scene-step>
           <p class="eyebrow">Less complexity</p>
-          <h2 id="network-story-title">One calm system.</h2>
-          <p>Everything connected. One team accountable.</p>
+          <h2 id="network-story-title">One team to call.</h2>
+          <p>When a shared file won’t open, we can check the laptop, the connection and the account together.</p>
         </div>
 
         <figure class="network-map" aria-labelledby="network-map-caption" data-scene-step>
@@ -204,7 +209,7 @@
     >
       <header class="horizontal-story__intro">
         <p class="eyebrow">What we handle</p>
-        <h2 id="services-title">The essentials. Done right.</h2>
+        <h2 id="services-title">IT for your office.</h2>
       </header>
 
       <div class="horizontal-pin" data-horizontal-pin>
@@ -218,7 +223,7 @@
             </div>
             <div>
               <h3>IT Support</h3>
-              <p>Help when something stops working.</p>
+              <p>Set up computers and accounts for new hires, troubleshoot problems and arrange ongoing managed IT support.</p>
             </div>
           </article>
 
@@ -231,7 +236,7 @@
             </div>
             <div>
               <h3>Wi-Fi &amp; Networking</h3>
-              <p>Fast, reliable connectivity across your business.</p>
+              <p>Plan office Wi-Fi, separate guest access and upgrade equipment as your team grows.</p>
             </div>
           </article>
 
@@ -244,7 +249,7 @@
             </div>
             <div>
               <h3>Websites</h3>
-              <p>Modern websites built and managed for you.</p>
+              <p>Build a site, move to a new host or connect your forms to the tools your staff use.</p>
             </div>
           </article>
 
@@ -257,7 +262,7 @@
             </div>
             <div>
               <h3>Business Email</h3>
-              <p>Professional email, configured correctly.</p>
+              <p>Set up email on your domain and move existing mailboxes, calendars and contacts.</p>
             </div>
           </article>
 
@@ -270,7 +275,7 @@
             </div>
             <div>
               <h3>Cybersecurity</h3>
-              <p>Practical protection without the jargon.</p>
+              <p>Configure firewalls, protect accounts with multi-factor authentication and set up VPN access for remote staff.</p>
             </div>
           </article>
 
@@ -283,7 +288,7 @@
             </div>
             <div>
               <h3>Backup &amp; Recovery</h3>
-              <p>Your business should survive a failed computer.</p>
+              <p>Identify critical files, schedule backups and test restores as part of a disaster recovery plan.</p>
             </div>
           </article>
         </div>
@@ -293,29 +298,29 @@
     <section class="mode-split" aria-labelledby="support-title">
       <div class="mode-split__intro" data-reveal>
         <p class="eyebrow">Work your way</p>
-        <h2 id="support-title">Start once. Stay supported.</h2>
+        <h2 id="support-title">Choose the support you need.</h2>
       </div>
 
       <div class="mode-split__grid">
         <article class="mode-card mode-card--project" data-reveal>
           <p class="mode-card__label">One-time</p>
-          <h3>Fix what needs fixing.</h3>
+          <h3>Plan a project.</h3>
           <ul>
             <li>Network refreshes</li>
-            <li>Office moves</li>
-            <li>Website builds</li>
+            <li>Office moves and infrastructure planning</li>
+            <li><a href="/web-apps.html">Website and software development</a></li>
             <li>Email migrations</li>
           </ul>
         </article>
 
         <article class="mode-card mode-card--ongoing" data-reveal>
           <p class="mode-card__label">Ongoing</p>
-          <h3>Keep it working.</h3>
+          <h3>Managed IT support.</h3>
           <ul>
             <li>Day-to-day help</li>
             <li>Updates and backups</li>
             <li>Network care</li>
-            <li>Technology planning</li>
+            <li>Technology consulting</li>
           </ul>
         </article>
       </div>
@@ -324,8 +329,8 @@
     <section class="featured-work" aria-labelledby="featured-work-title">
       <header class="featured-work__header" data-reveal>
         <div>
-          <p class="eyebrow">Systems in use</p>
-          <h2 id="featured-work-title">Built. Hosted. Maintained.</h2>
+          <p class="eyebrow">Client access and public tools</p>
+          <h2 id="featured-work-title">Systems we support.</h2>
         </div>
         <a class="text-link" href="/portfolio.html">Browse all projects</a>
       </header>
@@ -346,11 +351,17 @@
       </noscript>
     </section>
 
+    <section class="inquiry-band">
+      <div class="wrap">
+        <h2>What’s slowing your team down?</h2>
+        <a class="button button-primary" href="/contact.html?service=business">Discuss your IT needs</a>
+      </div>
+    </section>
   </main>
 
   <!--#include virtual="/_adovasio-shared/footer/footer.html" -->
 
-  <script defer src="/assets/js/site.js?v=2"></script>
-  <script defer src="/assets/js/projects.js?v=14"></script>
+  <script defer src="/assets/js/site.js?v=3"></script>
+  <script defer src="/assets/js/projects.js?v=15"></script>
 </body>
 </html>

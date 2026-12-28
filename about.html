@@ -6,7 +6,7 @@
   <title>About Adovasio Technology LLC | Technology Without Complexity</title>
   <meta
     name="description"
-    content="Adovasio builds and supports reliable technology for small businesses and homes - from the wire to the screen."
+    content="Meet Adovasio Technology and learn how we approach business IT, home networking, websites, software and hosting."
   />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#05080c" />
@@ -16,7 +16,7 @@
   <meta property="og:title" content="Technology without the complexity. | Adovasio" />
   <meta
     property="og:description"
-    content="Reliable technology for small businesses and homes. From the wire to the screen."
+    content="Meet Adovasio Technology and learn how we approach business IT, home networking, websites, software and hosting."
   />
   <meta property="og:url" content="https://adovasio.com/about.html" />
   <meta
@@ -27,13 +27,10 @@
 
   <link rel="icon" href="/assets/images/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/assets/images/apple-touch-icon-180.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap"
-    rel="stylesheet"
-  />
+
+  <link rel="preload" href="/assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/assets/css/experience.css?v=16" />
+  <link rel="stylesheet" href="/assets/css/services.css?v=1" />
   <!--#include virtual="/_adovasio-shared/footer/head.html" -->
   <script>document.documentElement.classList.replace("no-js", "js");</script>
 
@@ -78,10 +75,18 @@
 
       <div class="nav-panel" id="site-menu" data-nav-panel>
         <nav class="site-nav" aria-label="Primary navigation">
-          <a href="/business.html">Business</a>
-          <a href="/residential.html">Residential</a>
+          <details class="services-menu">
+            <summary>Services</summary>
+            <div class="services-links">
+              <a href="/business.html">Business IT</a>
+              <a href="/residential.html">Residential</a>
+              <a href="/web-apps.html">Web &amp; Software</a>
+              <a href="/cloud.html">Adovasio Cloud</a>
+            </div>
+          </details>
           <a class="nav-projects" href="/portfolio.html">Projects</a>
           <a href="/about.html" aria-current="page">About</a>
+          <a class="desktop-login" href="https://sso.adovasio.com">Client Login</a>
         </nav>
         <a class="button button-primary header-cta" href="/contact.html">Get Started</a>
         <div class="mobile-utility">
@@ -99,8 +104,7 @@
           <p class="eyebrow" data-reveal>About Adovasio</p>
           <h1 id="about-title" data-reveal>Technology without the complexity.</h1>
           <p data-reveal>
-            Adovasio builds and supports reliable technology for small businesses and homes.
-            From the wire to the screen.
+            We help small businesses look after their IT, improve Wi-Fi at home and build and host websites. We also develop custom web and iOS apps.
           </p>
         </div>
 
@@ -122,31 +126,37 @@
       <div class="wrap">
         <header data-reveal>
           <p class="eyebrow">How we think</p>
-          <h2 class="section-title" id="principles-title">Clear. Reliable. Built to last.</h2>
+          <h2 class="section-title" id="principles-title">What to expect.</h2>
         </header>
 
         <div class="principle-grid">
           <article class="principle-card" data-reveal>
-            <h3>Clear.</h3>
-            <p>Plain answers. One obvious next step.</p>
+            <h3>Start with the problem.</h3>
+            <p>Show us where work stalls or what a visitor should be able to do.</p>
           </article>
           <article class="principle-card" data-reveal style="--reveal-delay: 80ms">
-            <h3>Reliable.</h3>
-            <p>Technology should work when you need it.</p>
+            <h3>Agree on a test.</h3>
+            <p>We’ll check the result together, from a video call at your desk to a booking on your phone.</p>
           </article>
           <article class="principle-card" data-reveal style="--reveal-delay: 160ms">
-            <h3>Built to last.</h3>
-            <p>Clean work now. Fewer headaches later.</p>
+            <h3>Plan the handoff.</h3>
+            <p>You’ll know what changed, who handles updates and backups, and who to call next.</p>
           </article>
         </div>
       </div>
     </section>
 
+    <section class="inquiry-band">
+      <div class="wrap">
+        <h2>Have a project in mind?</h2>
+        <a class="button button-primary" href="/contact.html">Get started</a>
+      </div>
+    </section>
   </main>
 
   <!--#include virtual="/_adovasio-shared/footer/footer.html" -->
 
-  <script defer src="/assets/js/site.js?v=2"></script>
-  <script defer src="/assets/js/projects.js?v=14"></script>
+  <script defer src="/assets/js/site.js?v=3"></script>
+  <script defer src="/assets/js/projects.js?v=15"></script>
 </body>
 </html>

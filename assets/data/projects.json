@@ -89,9 +89,7 @@
       "kind": "platform",
       "audience": "internal",
       "featured": false,
-      "placements": {
-        "business": 2
-      },
+      "placements": {},
       "status": "live",
       "order": 4,
       "visual": {
@@ -157,7 +155,7 @@
       "name": "Stratum 2 NTP Server",
       "domain": "time.adovasio.com",
       "url": "https://time.adovasio.com",
-      "tagline": "Hosted NTP time source",
+      "tagline": "Public NTP time service",
       "description": "A hosted time utility backed by an NTP-disciplined UTC source.",
       "category": "Infrastructure",
       "kind": "platform",
@@ -192,7 +190,7 @@
       "placements": {
         "footer-tools": 4
       },
-      "status": "live",
+      "status": "temporarily offline",
       "order": 8,
       "visual": {
         "image": null,
@@ -220,7 +218,7 @@
       "placements": {},
       "status": "live",
       "order": 12,
-      "logo": "/assets/images/projects/georgie-ai/app-icon.svg?v=2",
+      "logo": "/assets/images/projects/georgie-ai/app-0.webp",
       "logoShape": "mark",
       "visual": {
         "image": null,
@@ -229,6 +227,10 @@
       "technologies": [
         "ios",
         "on-device-ai"
+      ],
+      "screens": [
+        "/assets/images/projects/georgie-ai/app-1.webp",
+        "/assets/images/projects/georgie-ai/app-2.webp"
       ]
     },
     {
@@ -245,7 +247,7 @@
       "placements": {},
       "status": "live",
       "order": 13,
-      "logo": "/assets/images/projects/guardian-campus-safety/app-icon.svg?v=2",
+      "logo": "/assets/images/projects/guardian-campus-safety/app-0.webp",
       "logoShape": "mark",
       "visual": {
         "image": null,
@@ -253,6 +255,10 @@
       },
       "technologies": [
         "ios"
+      ],
+      "screens": [
+        "/assets/images/projects/guardian-campus-safety/app-1.webp",
+        "/assets/images/projects/guardian-campus-safety/app-2.webp"
       ]
     },
     {
@@ -324,7 +330,8 @@
       "audience": "public",
       "featured": false,
       "placements": {
-        "footer-tools": 1
+        "footer-tools": 1,
+        "business": 2
       },
       "footerLabel": "Network & Server Tools",
       "footerDetail": "tools.adovasio.com",
@@ -336,6 +343,9 @@
       },
       "technologies": [
         "javascript"
+      ],
+      "screens": [
+        "/assets/images/projects/tools/preview.webp"
       ]
     },
     {
