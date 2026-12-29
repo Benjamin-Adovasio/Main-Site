@@ -9,6 +9,13 @@
     "91c447c797": "partners",
     "9a89b7819d": "projects"
   },
+  "cloudRoutes": {
+    "hosting": { "label": "Website Hosting", "path": "/web-hosting", "enabled": false },
+    "vps": { "label": "Virtual Servers", "path": "/vps", "enabled": false },
+    "apps": { "label": "Managed Applications", "path": "/apps", "enabled": false },
+    "docker": { "label": "Custom Hosting", "path": "/custom", "enabled": false },
+    "storage": { "label": "Storage and Backups", "path": "/storage", "enabled": false }
+  },
   "services": {
     "general": ["General inquiry", "What would you like to fix or build?"],
     "business": ["Business IT", "How many people need support? Tell us what’s slowing the team down or when you’re planning a change."],

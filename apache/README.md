@@ -8,6 +8,8 @@ This is a one-time server setup. Footer HTML, CSS, JavaScript, project data, and
 image changes under the `Main-Site` checkout are read directly on the next
 request and do not require changes or deployments in the consumer repositories.
 
+For the separate Cloud domain and its www host, see the [Adovasio Cloud integration guide](../SHARED-FOOTER-INTEGRATION.md).
+
 ## Install
 
 1. Edit the six `Define` paths at the top of

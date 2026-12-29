@@ -14,6 +14,7 @@ const footerFragment = fs.readFileSync(path.join(mainRoot, "shared/footer/footer
 
 const siteRoots = new Map([
   ["adovasio.localhost", mainRoot],
+  ["cloud.localhost", null],
   ["index.adovasio.localhost", path.join(workspaceRoot, "Index")],
   ["soc.adovasio.localhost", path.join(workspaceRoot, "SOC-Dashboard")],
   ["time.adovasio.localhost", path.join(workspaceRoot, "time-server")],
@@ -75,7 +76,7 @@ function sendFile(response, filePath, expandSsi = false) {
 const server = http.createServer((request, response) => {
   const host = String(request.headers.host || "").split(":")[0].toLowerCase();
   const siteRoot = siteRoots.get(host);
-  if (!siteRoot) {
+  if (!siteRoots.has(host)) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     response.end("Unknown fixture host");
     return;
@@ -97,13 +98,14 @@ const server = http.createServer((request, response) => {
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   ${localStyles}
   ${headFragment}
-  <script>document.documentElement.classList.replace("no-js", "js");</script>
+  ${siteRoot ? '<script>document.documentElement.classList.replace("no-js", "js");</script>' : ""}
 </head>
 <body ${bodyAttributes}>
   ${isolatedFooter}
 </body>
 </html>`;
     response.writeHead(200, {
+      ...(!siteRoot && { "Content-Security-Policy": "default-src 'self'; img-src 'self' data:" }),
       "Cache-Control": "no-store",
       "Content-Type": "text/html; charset=utf-8"
     });
@@ -121,6 +123,7 @@ const server = http.createServer((request, response) => {
     return;
   }
 
+  if (!siteRoot) return sendFile(response, null);
   sendFile(response, safeFile(siteRoot, requestUrl.pathname), true);
 });
 

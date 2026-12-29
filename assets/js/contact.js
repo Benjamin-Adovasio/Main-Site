@@ -4,7 +4,6 @@
   const byId = id => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const form = byId("contact-form");
-  const server = byId("server-form");
   const note = byId("form-note");
   const ref = params.get("ref");
   let campaign = "";
@@ -33,95 +32,7 @@
     }
   }
 
-  function inquiry(service) {
-    const url = new URL("/contact.html", location.origin);
-    url.searchParams.set("service", service);
-    if (campaign) url.searchParams.set("ref", ref);
-    return url;
-  }
-
-  function setupServer() {
-    server.hidden = false;
-    byId("server-fallback").hidden = true;
-    server.addEventListener("submit", event => {
-      event.preventDefault();
-      const url = inquiry("vps");
-      const key = crypto.getRandomValues(new Uint32Array(2)).join("-");
-      try {
-        sessionStorage.setItem("server-" + key, JSON.stringify(Object.fromEntries(new FormData(server))));
-      } catch {
-        const status = server.querySelector("[role=status]");
-        status.textContent = "This browser can’t transfer your settings. ";
-        status.append(field("a", { href: url.href }, "Enter them directly in the inquiry."));
-        return;
-      }
-      url.searchParams.set("draft", key);
-      location.assign(url);
-    });
-  }
-
-  function setupCatalog(applications) {
-    const search = byId("app-search");
-    const category = byId("app-category");
-    const chosen = new Set();
-    const list = byId("app-list");
-    const entries = applications.map(app => {
-      const row = field("div", { className: "app-row" });
-      const button = field("button", { type: "button" });
-      button.setAttribute("aria-pressed", "false");
-      const copy = field("span", {});
-      copy.append(field("strong", {}, app.name), field("small", {}, app.description));
-      button.append(field("img", {
-        src: "/assets/images/icons/portfolio/" + (app.icon || "web-runtime") + ".svg",
-        alt: "", width: 38, height: 38
-      }), copy);
-      row.append(button);
-      if (app.page) {
-        const link = field("a", { href: app.page }, "Explore " + app.name);
-        if (campaign) link.search = new URLSearchParams({ ref });
-        row.append(link);
-      }
-      button.addEventListener("click", () => {
-        if (chosen.has(app.name)) chosen.delete(app.name);
-        else chosen.add(app.name);
-        button.setAttribute("aria-pressed", String(chosen.has(app.name)));
-        updateSelection();
-      });
-      list.append(row);
-      return { row, app };
-    });
-    new Set(applications.map(app => app.category)).forEach(value => category.add(new Option(value, value)));
-
-    function updateSelection() {
-      const url = inquiry("apps");
-      chosen.forEach(name => url.searchParams.append("app", name));
-      byId("app-summary").parentElement.classList.toggle("has-selection", chosen.size > 0);
-      byId("app-summary").textContent = chosen.size ? Array.from(chosen).join(", ") : "No apps selected";
-      byId("app-inquiry").href = url.href;
-      url.searchParams.append("app", "other");
-      byId("other-app").href = url.href;
-    }
-
-    function filter() {
-      const term = search.value.trim().toLowerCase();
-      let count = 0;
-      for (const { row, app } of entries) {
-        row.hidden = (category.value && category.value !== app.category)
-          || ![app.name, app.description, app.category].join(" ").toLowerCase().includes(term);
-        if (!row.hidden) count++;
-      }
-      byId("app-empty").hidden = count > 0;
-      byId("app-count").textContent = count + " applications shown";
-    }
-
-    search.addEventListener("input", filter);
-    category.addEventListener("change", filter);
-    byId("app-picker").hidden = false;
-    updateSelection();
-    filter();
-  }
-
-  function populate({ services, applications, serverFields }) {
+  function populate({ services, applications, serverFields, cloudUrl }) {
     const select = byId("service");
     const requested = params.getAll("app").map(value => value.toLowerCase());
     select.replaceChildren();
@@ -157,6 +68,9 @@
 
     function update() {
       const value = select.value;
+      const cloud = byId("cloud-inquiry");
+      cloud.hidden = !["cloud", "hosting", "apps", "vps", "docker"].includes(value);
+      if (!cloud.hidden) cloud.href = cloudUrl(value);
       byId("prompt").textContent = services[value][1];
       byId("preview-note").hidden = !["apps", "vps", "docker"].includes(value);
       for (const [id, target] of [["app-fields", "apps"], ["spec-fields", "vps"]]) {
@@ -240,18 +154,13 @@
     });
   }
 
-  if (form) setupContact();
+  if (!form) return;
+  setupContact();
   window.serviceCatalog.then(catalog => {
     if (ref && Object.hasOwn(catalog.campaigns, ref)) campaign = catalog.campaigns[ref];
     addServerFields(catalog.serverFields);
-    if (form) populate(catalog);
-    if (server) {
-      setupCatalog(catalog.applications);
-      setupServer();
-    }
+    populate(catalog);
   }).catch(() => {
-    const message = "Service options couldn’t load. Please describe what you need in a general inquiry or email info@adovasio.com.";
-    if (form) note.textContent = message;
-    else byId("app-picker").before(field("p", { role: "status" }, message));
+    note.textContent = "Service options couldn’t load. Please describe what you need in a general inquiry or email info@adovasio.com.";
   });
 })();

@@ -502,6 +502,23 @@
     transform 220ms var(--ease);
 }
 
+[data-shared-footer].site-footer .mega-footer__group li > a[data-footer-cloud] {
+  color: var(--cyan-soft);
+  font-weight: 800;
+}
+
+[data-shared-footer].site-footer .mega-footer__group li > a[data-footer-cloud]::after {
+  content: "↗";
+  margin-left: 7px;
+  color: var(--cyan);
+}
+
+[data-shared-footer].site-footer .mega-footer__group [data-footer-cloud] + ul {
+  padding-left: 12px;
+  margin-bottom: 8px;
+  border-left: 1px solid var(--line);
+}
+
 [data-shared-footer].site-footer .mega-footer__group li > a:hover {
   color: var(--cyan);
   transform: translateX(3px);

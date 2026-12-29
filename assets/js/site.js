@@ -11,17 +11,48 @@
 
   root.classList.add("js");
 
-  const ref = new URLSearchParams(location.search).get("ref");
-  if (ref || body.matches(".page-cloud, .page-contact")) {
+  const query = new URLSearchParams(location.search);
+  const ref = query.get("ref");
+  const cloudLinks = document.querySelectorAll("[data-cloud-route]");
+  if (ref || cloudLinks.length || body.matches(".page-contact")) {
     window.serviceCatalog = fetch("/assets/data/services.json", { cache: "no-cache" })
       .then(response => {
         if (!response.ok) throw new Error("Service catalog unavailable");
         return response.json();
+      })
+      .then(catalog => {
+        const cloudCampaign = ["cloud", "apps"].includes(catalog.campaigns[ref]);
+        const cloudUrl = (service, fallback) => {
+          const route = catalog.cloudRoutes?.[service];
+          const ready = route?.enabled === true && /^\/[a-z0-9-]+$/.test(route.path);
+          const url = new URL(ready ? route.path : "/", "https://adovasio.cloud");
+          if (fallback) {
+            const original = new URL(fallback);
+            if (!ready && original.origin === location.origin) return original.href;
+            url.search = original.search;
+          }
+          // Only printed Cloud campaigns carry their query across domains.
+          // Never transfer tab-local drafts or read anything from the form.
+          if (cloudCampaign) {
+            for (const [key, value] of query) {
+              if (key !== "draft") url.searchParams.append(key, value);
+            }
+          }
+          return url.href;
+        };
+        return { ...catalog, cloudUrl, cloudCampaign };
       });
-    // Keep only registered print references on local links. Never forward form data.
-    window.serviceCatalog.then(({ campaigns }) => {
+
+    window.serviceCatalog.then(({ campaigns, cloudUrl, cloudCampaign }) => {
+      for (const link of cloudLinks) link.href = cloudUrl(link.dataset.cloudRoute, link.href);
       if (!ref || !Object.hasOwn(campaigns, ref)) return;
-      for (const link of document.querySelectorAll('a[href^="/"], a[href^="https://adovasio.com/"]')) {
+      if (cloudCampaign) {
+        for (const link of document.querySelectorAll('a[href="https://adovasio.cloud"]')) {
+          link.href = cloudUrl("cloud");
+        }
+      }
+      // Keep registered print references on local links, including disabled route fallbacks.
+      for (const link of document.querySelectorAll('a[href^="/"], a[href^="https://adovasio.com/"], a[data-cloud-route]')) {
         const url = new URL(link.href);
         if (url.origin !== location.origin || url.searchParams.has("ref")) continue;
         url.searchParams.set("ref", ref);

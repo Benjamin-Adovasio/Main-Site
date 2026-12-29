@@ -66,6 +66,7 @@ primaryMainPages.forEach(page => {
   const source = read(mainRoot, page);
   assert(source.includes('/assets/css/experience.css?v=16'), `${page} must cache-bust the refactored site CSS.`);
   assert(source.includes('/assets/js/projects.js?v=15'), `${page} must cache-bust the refactored project runtime.`);
+  assert(count(source, 'class="nav-cloud" href="https://adovasio.cloud"') === 1, `${page} needs one direct Cloud link in the primary menu.`);
   assert(source.includes('class="nav-projects" href="/portfolio.html"'), `${page} must expose the emphasized Projects navigation link.`);
   assert(!source.includes('>Portfolio</a>'), `${page} must use the Projects label in public navigation.`);
 });
@@ -127,6 +128,9 @@ assert(footer.includes("Technology that just works."), "Canonical footer closing
 assert(count(footer, "<nav") === 4, "Canonical footer must retain four navigation landmarks.");
 assert(count(footer, 'rel="noopener noreferrer"') >= 11, "Canonical external links must retain safe rel attributes.");
 
+assert(footer.includes('href="https://adovasio.cloud" data-footer-cloud'), "Commercial hosting must be available without JS.");
+assert(footer.includes('href="https://cloud.adovasio.com"') && footer.includes(">Nextcloud Login<"), "Nextcloud login must stay separate.");
+assert(footer.includes('href="https://cloud.adovasio.com/index.php/apps/calendar/appointment/LaBbZPwdTnHG"'), "Keep the Nextcloud scheduler.");
 const requiredHeadings = ["Explore", "Tools &amp; Platforms", "iOS Apps", "Systems &amp; Infrastructure"];
 requiredHeadings.forEach(heading => {
   assert(footer.includes(`>${heading}</h2>`), `Canonical footer is missing the ${heading} heading.`);
@@ -311,9 +315,10 @@ vm.runInNewContext(footerScript, runtimeContext, { filename: "shared/footer/foot
 await new Promise(resolve => setImmediate(resolve));
 await new Promise(resolve => setImmediate(resolve));
 
-assert(fetchCalls.length === 2, "Footer runtime must request both canonical data files once.");
+assert(fetchCalls.length === 3, "Footer runtime must request all three canonical data files once.");
 assert(fetchCalls.map(call => call.url).includes("/_adovasio-shared/assets/data/projects.json"), "Footer runtime fetched a noncanonical project-data URL.");
 assert(fetchCalls.map(call => call.url).includes("/_adovasio-shared/assets/data/technologies.json"), "Footer runtime fetched a noncanonical technology-data URL.");
+assert(fetchCalls.some(call => call.url === "/_adovasio-shared/assets/data/services.json"), "Footer must use the services alias.");
 assert(fetchCalls.every(call => call.options?.cache === "no-store"), "Footer runtime must bypass stale footer-data cache entries.");
 assert(clientSurface.innerHTML.includes("https://sso.adovasio.com") && clientSurface.innerHTML.includes("Client Login"), "Footer runtime did not render canonical client access.");
 assert(toolSurface.innerHTML.includes("<small>temporarily offline</small>"), "BenGPT must reflect its offline page.");

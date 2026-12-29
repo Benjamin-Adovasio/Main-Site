@@ -1,0 +1,11 @@
+# Include in the static Cloud vhost after defining ADOVASIO_CLOUD_ROOT.
+# The global adovasio-shared-footer.conf supplies both same-origin aliases.
+<Directory "${ADOVASIO_CLOUD_ROOT}">
+    Options +IncludesNOEXEC
+    AddOutputFilter INCLUDES .html
+    SSIETag Off
+    SSILastModified Off
+    <FilesMatch "\.html$">
+        Header always set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</Directory>

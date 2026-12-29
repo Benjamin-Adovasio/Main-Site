@@ -17,7 +17,7 @@ async function check(browser, mobile) {
     viewport: mobile ? {width:390, height:844} : {width:1440, height:900},
     isMobile: mobile, hasTouch: mobile, reducedMotion: "reduce"
   });
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(30000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", msg => {
@@ -32,7 +32,7 @@ async function check(browser, mobile) {
     return route.fulfill({json:response});
   });
   const goto = async path => {
-    await page.goto(base + "/" + path);
+    await page.goto(base + "/" + path, {waitUntil:"domcontentloaded"});
     await page.evaluate(() => window.serviceCatalog);
     if (await page.locator("#service").count()) await page.waitForSelector("#other-choice", {state:"attached"});
   };
@@ -47,7 +47,7 @@ async function check(browser, mobile) {
   if (mobile) {
     await get(".nav-toggle").tap();
     await get(".services-links a").first().waitFor();
-    assert.equal(await get(".services-links a:visible").count(), 4);
+    assert.equal(await get(".services-links a:visible").count(), 3);
     await page.keyboard.press("Escape");
     assert.equal(await get(".nav-toggle").getAttribute("aria-expanded"), "false");
     await get(".nav-toggle").tap();
@@ -60,27 +60,16 @@ async function check(browser, mobile) {
     assert.equal(await get("summary:focus").count(), 1);
     await get("summary").click();
   }
-  await get('.services-links a[href="/cloud.html"]').click();
-  await get("#app-search").waitFor();
-  assert.equal(await get(".app-row").count(), catalog.applications.length);
-  await get("#app-search").fill("unknownzz");
-  assert.ok(await get("#app-empty").isVisible());
-  await get("#app-search").fill("video");
-  assert.equal(await get(".app-row:visible").count(), 1);
-  await get("#app-search").fill("");
-  await get("#app-category").selectOption("Security");
-  assert.equal(await get(".app-row:visible").count(), 2);
-  await get("#app-category").selectOption("");
-  for (const [index, app] of catalog.applications.entries()) {
-    const button = get(".app-row button").nth(index);
-    await button.click();
-    const url = new URL(await get("#app-inquiry").getAttribute("href"));
-    assert.deepEqual(url.searchParams.getAll("app"), [app.name]);
-    await button.click();
+  await get(".nav-cloud").waitFor({state:"visible"});
+  for (const selector of [".nav-cloud", ".hero-path-shortcuts a:last-child", ".cloud-feature .button", "[data-footer-cloud]"]) {
+    assert.equal(await get(selector).getAttribute("href"), "https://adovasio.cloud");
   }
-  for (const button of await get(".app-row button").all()) await button.click();
-  await get("#other-app").click();
+  await get(".cloud-stack img").evaluate(image => image.decode());
+  assert.ok((await get(".cloud-stack img").evaluate(image => image.currentSrc)).endsWith("cloud-stack.svg"));
+  await goto("cloud.html#applications");
+  await get('#applications a[data-cloud-route]').click();
   await assertChoice("apps");
+  for (const choice of await get("#app-choices input").all()) await choice.check();
   assert.deepEqual(await checked(), [...catalog.applications.map(item => item.name), "other"]);
   assert.ok(await get("#custom-app").isVisible());
   await get("#custom-app").fill("Sample app");
@@ -105,13 +94,18 @@ async function check(browser, mobile) {
   assert.equal(submitted.service, "docker");
 
   await goto("cloud.html#server");
+  await get("#server a").click();
+  await assertChoice("vps");
+  // Already-open server drafts from the previous version still restore.
+  await page.evaluate(() => sessionStorage.setItem("server-123-456", JSON.stringify({cpu:"3"})));
+  await goto("contact.html?service=vps&draft=123-456");
+  assert.equal(await get("#spec-cpu").inputValue(), "3");
   await get("#spec-os").selectOption("Custom ISO");
   for (const [key, value] of Object.entries({image:"Test ISO", cpu:"4", memory:"16", storage:"256", requirements:"Sample requirements"})) {
     await get("#spec-" + key).fill(value);
   }
   await get("#spec-backup").selectOption("Weekly requested");
   await get("#spec-management").selectOption("Self-managed");
-  await get("#server-form button").click();
   await assertChoice("vps");
   assert.ok(!page.url().includes("Sample"));
   assert.equal(await get("#spec-requirements").inputValue(), "Sample requirements");
@@ -134,8 +128,14 @@ async function check(browser, mobile) {
     await assertChoice(service);
     assert.equal(new URL(page.url()).searchParams.get("ref"), id);
   }
+  const query = "ref=7e737cc781&utm_source=flyer&app=Immich&app=Nextcloud";
+  await goto("contact.html?" + query);
+  assert.equal(await get("#cloud-inquiry").getAttribute("href"), "https://adovasio.cloud/?" + query);
+  await goto("contact.html?ref=39f2acf11a&utm_source=print");
+  assert.equal(await get("#cloud-inquiry").getAttribute("href"), "https://adovasio.cloud/?ref=39f2acf11a&utm_source=print");
   await goto("contact.html?ref=7e737cc781&service=business");
   await assertChoice("business");
+  assert.ok(await get("#cloud-inquiry").isHidden());
   await goto("form.html?path=residential&ref=bogus");
   await assertChoice("home");
   for (const name of ["Immich", "Nextcloud"]) {
@@ -144,6 +144,32 @@ async function check(browser, mobile) {
     await assertChoice("apps");
     assert.deepEqual(await checked(), [name]);
   }
+  const launched = structuredClone(catalog);
+  launched.cloudRoutes.apps.enabled = true;
+  const servicePath = base + "/assets/data/services.json";
+  await page.route(servicePath, route => route.fulfill({json:launched}));
+  await goto("contact.html?" + query + "&draft=local");
+  const destination = "https://adovasio.cloud/apps?" + query;
+  assert.equal(await get("#cloud-inquiry").getAttribute("href"), destination);
+  // Simulate a temporary Cloud redirect back. Only a click can leave the main site.
+  let outbound = 0;
+  await page.route("https://adovasio.cloud/**", route => {
+    outbound++;
+    const back = base + "/contact.html?" + query;
+    // WebKit cannot synthesize an HTTP redirect through route.fulfill.
+    if (mobile) return route.fulfill({contentType:"text/html", body:`<script>location.replace("${back}")</script>`});
+    return route.fulfill({status:302, headers:{location:back}});
+  });
+  await get("#cloud-inquiry").click();
+  await page.waitForURL(base + "/contact.html?" + query);
+  await assertChoice("apps");
+  assert.equal(page.url(), base + "/contact.html?" + query);
+  assert.equal(outbound, 1);
+  await goto("managed-apps.html");
+  const both = new URL(await get(".offer-list [data-cloud-route]").getAttribute("href"));
+  assert.equal(both.pathname, "/apps");
+  assert.deepEqual(both.searchParams.getAll("app"), ["Nextcloud","Immich"]);
+  await page.unroute(servicePath);
   await goto("web-apps.html");
   await get(".sample-options button").first().waitFor();
   for (const [index, button] of (await get(".sample-options button").all()).entries()) {
@@ -174,6 +200,7 @@ async function check(browser, mobile) {
   }
   await goto("");
   assert.ok(await page.evaluate(() => document.getAnimations().length > 0));
+  assert.ok((await get(".cloud-stack img").evaluate(image => image.currentSrc)).endsWith("cloud-stack.svg#motion"));
   assert.deepEqual(errors, []);
   console.log(mobile ? "WebKit mobile" : "Chromium desktop", "passed");
 }

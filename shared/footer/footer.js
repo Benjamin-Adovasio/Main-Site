@@ -1,6 +1,7 @@
 (() => {
   "use strict";
 
+  const SERVICES_URL = "/_adovasio-shared/assets/data/services.json";
   const PROJECTS_URL = "/_adovasio-shared/assets/data/projects.json";
   const TECHNOLOGIES_URL = "/_adovasio-shared/assets/data/technologies.json";
   const PROJECT_AUDIENCES = new Set(["public", "client", "internal"]);
@@ -27,6 +28,38 @@
     });
 
     refreshProjectLinks(footers);
+    refreshCloudLinks(footers);
+  }
+
+  async function refreshCloudLinks(footers) {
+    const { hostname, pathname } = window.location;
+    const onCloud = hostname === "adovasio.cloud" || hostname === "www.adovasio.cloud";
+    const current = pathname.replace(/\/$/, "") || "/";
+    const links = footers.map(footer => footer.querySelector("[data-footer-cloud]")).filter(Boolean);
+    if (onCloud && current === "/") {
+      links.forEach(link => link.setAttribute("aria-current", "page"));
+    }
+    // The static root link stays usable even if this request fails.
+    try {
+      const { cloudRoutes } = await fetchJson(SERVICES_URL);
+      for (const link of links) {
+        const list = document.createElement("ul");
+        list.setAttribute("aria-label", "Cloud services");
+        for (const route of Object.values(cloudRoutes || {})) {
+          if (route?.enabled !== true || !/^\/[a-z0-9-]+$/.test(route.path) || !route.label) continue;
+          const item = document.createElement("li");
+          const anchor = document.createElement("a");
+          anchor.href = "https://adovasio.cloud" + route.path;
+          anchor.textContent = route.label;
+          if (onCloud && current === route.path) anchor.setAttribute("aria-current", "page");
+          item.append(anchor);
+          list.append(item);
+        }
+        if (list.childElementCount) link.after(list);
+      }
+    } catch (error) {
+      console.warn("Cloud service links could not be refreshed.", error);
+    }
   }
 
   function markCanonicalHost(footer) {
