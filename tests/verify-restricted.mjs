@@ -22,7 +22,8 @@ assert.deepEqual(links.map(([, href, label]) => [href, label.trim()]), [
 
 for (const [type, file] of [
   ["image/png", "assets/images/favicon-32.png"],
-  ["image/webp", "assets/images/adovasio-mark-96.webp"],
+  ["image/png", "assets/images/adovasio-circle.png"],
+  ["image/png", "assets/images/apple-touch-icon-180.png"],
   ["font/woff2", "shared/footer/manrope-latin-400-800.woff2"]
 ]) {
   assert.ok(page.includes(`data:${type};base64,${read(file, "base64")}`), `Check embedded ${file}`);

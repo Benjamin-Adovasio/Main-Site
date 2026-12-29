@@ -14,10 +14,11 @@
   justify-content: center;
   min-height: 100vh;
   min-height: 100svh;
+  position: relative;
   padding-block: 64px;
   color: #f3f2ed;
   background: radial-gradient(ellipse at 50% 38%, rgba(22, 119, 255, 0.09), transparent 65%);
-  font-family: "Adovasio Footer Manrope", "Manrope", "Segoe UI", sans-serif;
+  font-family: "Adovasio Footer Manrope", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   color-scheme: dark;
 }
@@ -25,6 +26,22 @@
 .time-stage .container {
   width: min(100% - 40px, 72rem);
   text-align: center;
+}
+
+.time-stage h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 24px;
+  font-size: 1.25rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+.time-stage h1 img {
+  width: clamp(34px, 5vw, 40px);
+  height: auto;
 }
 
 .time-stage .clock {
@@ -47,7 +64,7 @@
 
 .time-stage .info {
   margin-top: 28px;
-  font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+  font-size: clamp(0.875rem, 2.5vw, 0.96rem);
   color: #929da8;
   line-height: 1.8;
   text-wrap: pretty;
@@ -97,8 +114,8 @@
   max-width: 100%;
   min-height: 48px;
   padding: 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 10px;
   color: #f3f2ed;
   background: #0b121a;
   font: inherit;

@@ -36,12 +36,17 @@ function escapeHtml(value) {
     .replace(/'/g, "&#039;");
 }
 
-function verifyConsumerPage(root, relativePath) {
+function verifyConsumerPage(root, relativePath, checkIdentity = true) {
   const source = read(root, relativePath);
   assert(count(source, headInclude) === 1, `${relativePath} must contain one canonical head SSI include.`);
   assert(count(source, footerInclude) === 1, `${relativePath} must contain one canonical footer SSI include.`);
   assert(source.indexOf(headInclude) < source.indexOf("</head>"), `${relativePath} head include must be inside <head>.`);
   assert(source.indexOf(footerInclude) > source.indexOf("</main>"), `${relativePath} footer include must follow </main>.`);
+  if (checkIdentity) {
+    assert(source.includes('/_adovasio-shared/assets/images/adovasio-circle.png'), `${relativePath} needs the shared circuit A.`);
+    assert(source.includes('rel="icon" href="/favicon.ico?v='), `${relativePath} needs a versioned local ICO.`);
+    assert(source.includes('rel="apple-touch-icon"'), `${relativePath} needs a touch icon.`);
+  }
   assert(!/<footer\b/i.test(source), `${relativePath} must not keep copied footer markup.`);
   assert(!/<iframe\b/i.test(source), `${relativePath} must not embed the footer in an iframe.`);
 }
@@ -64,7 +69,7 @@ const primaryMainPages = [
 primaryMainPages.forEach(page => {
   verifyConsumerPage(mainRoot, page);
   const source = read(mainRoot, page);
-  assert(source.includes('/assets/css/experience.css?v=16'), `${page} must cache-bust the refactored site CSS.`);
+  assert(source.includes('/assets/css/experience.css?v=18'), `${page} must cache-bust the refactored site CSS.`);
   assert(source.includes('/assets/js/projects.js?v=16'), `${page} must cache-bust the refactored project runtime.`);
   assert(count(source, 'class="nav-cloud" href="https://adovasio.cloud"') === 1, `${page} needs one direct Cloud link in the primary menu.`);
   assert(source.includes('class="nav-projects" href="/portfolio.html"'), `${page} must expose the emphasized Projects navigation link.`);
@@ -72,7 +77,7 @@ primaryMainPages.forEach(page => {
 });
 
 verifyConsumerPage(mainRoot, "time.html");
-assert(read(mainRoot, "time.html").includes('href="/time.css?v=3"'), "Main-Site Time must cache-bust its footer-aware layout CSS.");
+assert(read(mainRoot, "time.html").includes('href="/time.css?v=4"'), "Main-Site Time must cache-bust its footer-aware layout CSS.");
 const mainPages = [...primaryMainPages, "time.html"];
 
 const head = read(mainRoot, "shared/footer/head.html");
@@ -121,7 +126,7 @@ assert(!/https?:\/\//.test(head), "Canonical head assets must remain same-origin
 
 assert(count(footer, "<footer") === 1 && count(footer, "</footer>") === 1, "Canonical fragment must contain one footer landmark.");
 assert(footer.includes("data-shared-footer"), "Canonical footer must expose its isolation hook.");
-assert(footer.includes('src="/_adovasio-shared/assets/images/adovasio-footer-mark-96.webp"'), "Canonical footer must use the canonical mark alias.");
+assert(footer.includes('src="/_adovasio-shared/assets/images/adovasio-circle.png"'), "Canonical footer must use the canonical mark alias.");
 assert(footer.includes('href="https://adovasio.com/"'), "Canonical brand link must target adovasio.com.");
 assert(footer.includes('href="mailto:info@adovasio.com"'), "Canonical footer email is missing.");
 assert(footer.includes("Technology that just works."), "Canonical footer closing line is missing.");
@@ -358,30 +363,33 @@ for (const token of [
 
 for (const relativePath of [
   "shared/footer/manrope-latin-400-800.woff2",
-  "assets/images/adovasio-footer-mark-96.webp"
+  "assets/images/adovasio-circle.png"
 ]) {
   assert(fs.existsSync(path.join(mainRoot, relativePath)), `Canonical asset is missing: ${relativePath}`);
 }
 
 const siblingContracts = [
-  { directory: "Index", pages: ["index.html"] },
-  { directory: "SOC-Dashboard", pages: ["index.html"] },
+  { directory: "Index", checkIdentity: false, pages: ["index.html"] },
+  { directory: "SOC-Dashboard", checkIdentity: false, pages: ["index.html"] },
   { directory: "time-server", pages: ["index.html"] },
   { directory: "webtools", pages: ["index.html", "ip.html", "dns.html", "ping.html", "http.html", "port.html"] },
-  { directory: "VPN-Portal-Website", pages: ["public/index.html", "public/setup/index.html", "public/help/index.html"] }
+  { directory: "VPN-Portal-Website", pages: ["public/index.html", "public/setup/index.html", "public/help/index.html", "public/error.html"] }
 ];
 
-const siblingsPresent = siblingContracts.every(contract => fs.existsSync(path.join(workspaceRoot, contract.directory)));
-if (siblingsPresent) {
-  siblingContracts.forEach(contract => {
-    const root = path.join(workspaceRoot, contract.directory);
-    contract.pages.forEach(page => verifyConsumerPage(root, page));
-  });
-  assert(
-    read(path.join(workspaceRoot, "time-server"), "index.html").includes('href="/time.css?v=2"'),
-    "Time must cache-bust the layout stylesheet that makes room for the shared footer."
-  );
+// The older Index and SOC fixtures belong to the full deployment workspace.
+const fullWorkspace = siblingContracts.every(({ directory }) => fs.existsSync(path.join(workspaceRoot, directory)));
+let siblingPages = 0;
+for (const {directory, pages, checkIdentity} of siblingContracts) {
+  const root = path.join(workspaceRoot, directory);
+  if (!fs.existsSync(root) || (checkIdentity === false && !fullWorkspace)) continue;
+  if (directory === "time-server") {
+    assert(read(root, "index.html").includes('href="/time.css?v=4"'), "Time must version the responsive clock CSS.");
+  }
+  pages.forEach(page => verifyConsumerPage(root, page, checkIdentity));
+  siblingPages += pages.length;
+}
 
+if (fs.existsSync(path.join(workspaceRoot, "webtools"))) {
   const forbiddenWebtoolsCopies = [
     "assets/css/footer.css",
     "assets/js/footer.js",
@@ -395,4 +403,4 @@ if (siblingsPresent) {
   });
 }
 
-console.log(`Verified the canonical footer, ${mainPages.length} Main-Site pages${siblingsPresent ? ", and all 12 consumer pages" : ""}.`);
+console.log(`Verified the canonical footer, ${mainPages.length} Main-Site pages and ${siblingPages} sibling pages.`);

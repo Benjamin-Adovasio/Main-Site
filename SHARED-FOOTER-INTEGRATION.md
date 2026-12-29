@@ -33,7 +33,7 @@ Use these root-relative paths unchanged on **both** `https://adovasio.cloud` and
 | SSI fragments | `/_adovasio-shared/footer/head.html` and `/_adovasio-shared/footer/footer.html` |
 | Styles and script | `/_adovasio-shared/footer/footer.css` and `/_adovasio-shared/footer/footer.js` |
 | Manrope 400–800 | `/_adovasio-shared/footer/manrope-latin-400-800.woff2` |
-| Mark | `/_adovasio-shared/assets/images/adovasio-footer-mark-96.webp` |
+| Mark | `/_adovasio-shared/assets/images/adovasio-circle.png` |
 | Directory | `/_adovasio-shared/assets/data/projects.json` and `/_adovasio-shared/assets/data/technologies.json` |
 | Hosting links | `/_adovasio-shared/assets/data/services.json` |
 
@@ -69,6 +69,30 @@ For a reverse proxy, use `ProxyPass "/_adovasio-shared/" "!"` before the catch-a
 
 ## Visual conventions
 
-Reuse the assets alias for `images/adovasio-mark-96.webp`, `images/adovasio-mark-512.webp`, `images/adovasio-primary-logo-transparent.png`, `images/cloud-stack.svg` and `fonts/manrope-latin.woff2` (Manrope 200–800, license in `fonts/OFL.txt`). The Cloud illustration defaults to a still image. Use the homepage’s `picture` markup to opt into `cloud-stack.svg#motion` only when the visitor allows motion. Use `assets/css/experience.css` and `assets/css/services.css` as references for the main site. The footer has its own font and scoped variables.
+Reuse the assets alias for `images/adovasio-circle.png`, `images/adovasio-primary-logo-transparent.png`, `images/cloud-stack.svg` and `fonts/manrope-latin.woff2` (Manrope 200–800, license in `fonts/OFL.txt`). The Cloud illustration defaults to a still image. Use the homepage’s `picture` markup to opt into `cloud-stack.svg#motion` only when the visitor allows motion. Use `assets/css/experience.css` and `assets/css/services.css` as references for the main site. The footer has its own font and scoped variables.
 
 The site pairs near-black `--ink-950 #05080c` and `--ink-900 #080d13` with `--paper #f3f2ed`, `--blue #1677ff`, `--cyan #54c9ff` and `--cyan-soft #a7e6ff`. Use a 1340px maximum content width, `clamp(20px, 4vw, 64px)` gutters, tight headings, small uppercase eyebrows, pill-shaped actions and visible focus rings. Respect reduced motion.
+
+
+## Web identity releases
+
+The six sites use the same root-relative logo URL in their headers and the footer.
+Publish Dashboard first on each Apache host. Verify that
+`/_adovasio-shared/assets/images/adovasio-circle.png` returns a transparent PNG
+before updating the consumers. The existing alias, revalidation policy and self-only
+resource permissions cover this path. A plain static preview without the aliases
+will omit the shared resources. Keep the previous WebP paths for older clients.
+
+Copy the original `01-Web/adovasio-circle.png` into Dashboard’s `assets/images/`.
+Copy `01-Web/favicon.ico` to each document root. Use the supplied PNG-Icons
+`icon-32.png` and `apple-touch-icon.png` under `/icons/` on consumers. Dashboard
+keeps the compatibility names `assets/images/favicon-32.png` and
+`assets/images/apple-touch-icon-180.png`. For Cloud, refresh the complete PNG set,
+update the manifest icon URLs and rebuild from the base template. Convert uses
+`apps/web/public` and Next metadata in `src/app/layout.tsx`. Bump the icon query
+version on each site. The standalone restricted page needs updated inline PNG
+data and a check with `node tests/verify-restricted.mjs` before release.
+
+Revalidate HTML, shared files and old favicon cache entries at the edge. Check the
+actual tab request in a new browser profile, including a nested page and a 404.
+Keep the footer stylesheet and script URLs stable for existing SSI clients.
