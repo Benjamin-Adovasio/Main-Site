@@ -2893,9 +2893,6 @@ picture.media-fill img {
 }
 
 .directory-toolbar {
-  position: sticky;
-  z-index: 10;
-  top: 86px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -3167,6 +3164,10 @@ input.directory-search,
   text-decoration: none;
   scroll-margin-top: 310px;
   transition: border-color 350ms ease, transform 500ms var(--ease);
+}
+
+.directory-card {
+  scroll-margin-top: 20px;
 }
 
 .work-card-content {
@@ -4175,14 +4176,6 @@ html:not(.js) .coverage-rings {
     gap: 60px;
   }
 
-  .directory-toolbar {
-    position: static;
-  }
-
-  .directory-card {
-    scroll-margin-top: 110px;
-  }
-
   .directory-filter-row {
     align-items: flex-start;
     flex-direction: column;
@@ -4917,7 +4910,6 @@ html:not(.js) .coverage-rings {
   }
 
   .directory-toolbar {
-    position: static;
     grid-template-columns: 1fr;
     padding: 14px;
   }
