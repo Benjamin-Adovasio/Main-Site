@@ -708,9 +708,9 @@
 
     if (title) {
       if (rawQuery && category) {
-        title.textContent = `No projects match “${rawQuery}” in ${category}.`;
+        title.textContent = `No projects match \u201c${rawQuery}\u201d in ${category}.`;
       } else if (rawQuery) {
-        title.textContent = `No projects match “${rawQuery}”.`;
+        title.textContent = `No projects match \u201c${rawQuery}\u201d.`;
       } else if (category) {
         title.textContent = `No projects are listed in ${category}.`;
       } else {

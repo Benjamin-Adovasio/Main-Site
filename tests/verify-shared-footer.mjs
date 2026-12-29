@@ -65,7 +65,7 @@ primaryMainPages.forEach(page => {
   verifyConsumerPage(mainRoot, page);
   const source = read(mainRoot, page);
   assert(source.includes('/assets/css/experience.css?v=16'), `${page} must cache-bust the refactored site CSS.`);
-  assert(source.includes('/assets/js/projects.js?v=15'), `${page} must cache-bust the refactored project runtime.`);
+  assert(source.includes('/assets/js/projects.js?v=16'), `${page} must cache-bust the refactored project runtime.`);
   assert(count(source, 'class="nav-cloud" href="https://adovasio.cloud"') === 1, `${page} needs one direct Cloud link in the primary menu.`);
   assert(source.includes('class="nav-projects" href="/portfolio.html"'), `${page} must expose the emphasized Projects navigation link.`);
   assert(!source.includes('>Portfolio</a>'), `${page} must use the Projects label in public navigation.`);

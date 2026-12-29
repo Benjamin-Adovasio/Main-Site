@@ -120,7 +120,7 @@
       if (campaign) body.ref = ref;
       button.disabled = true;
       note.dataset.state = "pending";
-      note.textContent = "Sending your inquiry…";
+      note.textContent = "Sending your inquiry\u2026";
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 30000);
       try {
@@ -136,16 +136,16 @@
         }
         form.replaceChildren(note);
         note.dataset.state = "success";
-        note.textContent = "Thank you. Our mail server accepted your inquiry. We’ll follow up using your contact details.";
+        note.textContent = "Thank you. Our mail server accepted your inquiry. We\u2019ll follow up using your contact details.";
       } catch (error) {
         button.disabled = false;
         note.dataset.state = "error";
         if (error.message === "429") {
           note.textContent = "Too many requests. Please try later or email info@adovasio.com.";
         } else if (error.message === "400") {
-          note.textContent = "Please check your contact details and project requirements. We couldn’t accept this inquiry.";
+          note.textContent = "Please check your contact details and project requirements. We couldn\u2019t accept this inquiry.";
         } else {
-          note.textContent = "We couldn’t confirm delivery. Your answers are still here. Please retry or email info@adovasio.com.";
+          note.textContent = "We couldn\u2019t confirm delivery. Your answers are still here. Please retry or email info@adovasio.com.";
         }
       } finally {
         clearTimeout(timeout);
@@ -161,6 +161,6 @@
     addServerFields(catalog.serverFields);
     populate(catalog);
   }).catch(() => {
-    note.textContent = "Service options couldn’t load. Please describe what you need in a general inquiry or email info@adovasio.com.";
+    note.textContent = "Service options couldn\u2019t load. Please describe what you need in a general inquiry or email info@adovasio.com.";
   });
 })();

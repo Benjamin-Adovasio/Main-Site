@@ -272,7 +272,6 @@ html { scroll-padding-top: 90px; }
 .offer-list article { padding: 34px 0; border-top: 1px solid var(--line); }
 .offer-list h3 { margin: 0 0 16px; font-weight: 600; font-size: clamp(1.8rem, 3vw, 3rem); line-height: 1.1; letter-spacing: -.045em; }
 .offer-list a, .utility-row a { color: var(--cyan); }
-.offer-list a::after, .utility-row a::after { content: "↗"; font-size: 1.1em; }
 .offer-list a:hover, .utility-row a:hover { color: white; }
 .card-top { color: #adb8c2; }
 .library-hero .wrap { grid-template-columns: 1.2fr 1fr; align-items: center; gap: 4vw; }
